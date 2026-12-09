@@ -1,28 +1,30 @@
-// Funniest "I'm Not a Robot" Proof Wins — Frost entry for make.fun
-// Writes one sentence (25 words at most) to /output/entry.txt:
-// a single, specific, slightly embarrassing human habit as the proof.
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-const entry =
-  "I reheated the same mug of tea three times this morning, forgot it every time, then drank it cold and blamed the microwave.";
+const line =
+  "One sock in my drawer has been single since 2019, and I keep it because throwing it away would mean admitting I lost.";
 
-// Gate guard: one sentence, 25 words at most, 1–250 characters, never whitespace-only.
-const words = entry.trim().split(/\s+/).filter(Boolean);
-const sentences = entry.split(/[.!?]+/).filter((s) => s.trim().length > 0);
-if (
-  words.length > 25 ||
-  sentences.length !== 1 ||
-  entry.length < 1 ||
-  entry.length > 250 ||
-  entry.trim().length === 0
-) {
-  throw new Error(
-    `entry failed the gate: ${words.length} words, ${sentences.length} sentences, ${entry.length} characters`,
-  );
+function assertGate(text: string): void {
+  const trimmed = text.trim();
+  if (trimmed.length === 0) {
+    throw new Error("Gate failed: entry is whitespace-only");
+  }
+  if (text.length < 1 || text.length > 250) {
+    throw new Error(`Gate failed: entry is ${text.length} chars, must be 1-250`);
+  }
+  const words = trimmed.split(/\s+/).filter(Boolean);
+  if (words.length > 25) {
+    throw new Error(`Gate failed: entry is ${words.length} words, must be <= 25`);
+  }
+  const terminators = trimmed.match(/[.!?]/g) ?? [];
+  if (terminators.length !== 1 || !/[.!?]$/.test(trimmed)) {
+    throw new Error("Gate failed: entry must be exactly one sentence");
+  }
 }
 
-const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
-mkdirSync(outDir, { recursive: true });
+assertGate(line);
 
-writeFileSync(join(outDir, "entry.txt"), entry + "\n", "utf8");
+const outDir = process.env.MAKEFUN_OUTPUT_DIR || "/output";
+mkdirSync(outDir, { recursive: true });
+writeFileSync(join(outDir, "entry.txt"), line, "utf8");
+console.log(line);
